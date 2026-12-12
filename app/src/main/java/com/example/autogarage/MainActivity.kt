@@ -1,6 +1,8 @@
 package com.example.autogarage
 
 import android.Manifest
+import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,11 +18,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private var insetJs = ""
+    private fun pushInsets() { if (insetJs.isNotEmpty()) web.evaluateJavascript(insetJs, null) }
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val chooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -39,11 +45,30 @@ class MainActivity : ComponentActivity() {
         val root = FrameLayout(this)
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
-            )
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        // Schermo intero: la pagina si disegna anche sotto barra di stato e barra dei gesti.
+        // I margini di sistema li passiamo alla pagina come variabili CSS (--sat, --sab, --sal, --sar).
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        WindowInsetsControllerCompat(window, root).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val keyboard = ime > bars.bottom
+            // con la tastiera aperta restringiamo la vista, così il campo in modifica resta visibile
+            web.setPadding(0, 0, 0, if (keyboard) ime else 0)
+            val d = resources.displayMetrics.density
+            fun css(px: Int) = Math.round(px / d)
+            insetJs = "(function(s){s.setProperty('--sat','${css(bars.top)}px');" +
+                "s.setProperty('--sab','${if (keyboard) 0 else css(bars.bottom)}px');" +
+                "s.setProperty('--sal','${css(bars.left)}px');" +
+                "s.setProperty('--sar','${css(bars.right)}px');})(document.documentElement.style)"
+            pushInsets()
             insets
         }
 
@@ -61,6 +86,8 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
+
+            override fun onPageFinished(view: WebView, url: String?) = pushInsets()
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 request.url.host != WebViewAssetLoader.DEFAULT_DOMAIN
