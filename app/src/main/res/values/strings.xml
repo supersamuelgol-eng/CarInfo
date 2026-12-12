@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CarInfo</string>
+    <string name="widget_upcoming_name">Prossime scadenze</string>
+    <string name="widget_upcoming_desc">Le scadenze più vicine di tutte le auto</string>
+    <string name="widget_next_name">Prossima scadenza</string>
+    <string name="widget_next_desc">La scadenza più vicina con il conto alla rovescia</string>
+    <string name="widget_vehicle_name">Una sola auto</string>
+    <string name="widget_vehicle_desc">Targa, km e prossima scadenza di un\'auto a tua scelta</string>
+</resources>
