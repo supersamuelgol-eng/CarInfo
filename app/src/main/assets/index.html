@@ -501,7 +501,6 @@ nav a.peek{transform:scale(1.09)}
 nav.fresh a[aria-current="page"]{animation:navpop .4s cubic-bezier(.22,.8,.3,1) both}
 nav a.jelly{animation:navpop .3s cubic-bezier(.22,.8,.3,1) both}
 @keyframes navpop{0%{transform:scale(calc(var(--z)*.95))}60%{transform:scale(calc(var(--z)*1.035))}100%{transform:scale(var(--z))}}
-@keyframes icopop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
 nav a .ico{pointer-events:none}
 /* ===== passaggio tra sezioni: più morbido ===== */
 @keyframes slideR{from{opacity:0;transform:translate3d(18px,0,0)}to{opacity:1;transform:none}}
@@ -521,6 +520,49 @@ nav .lb{display:flex;align-items:center;justify-content:center;height:2.3em;line
 .section.danger{--dg:#b3261e}
 .section.danger .btn.primary:disabled,dialog.danger .btn.primary:disabled{opacity:.45;cursor:default}
 dialog.danger .btn.primary{background:#b3261e;border-color:#b3261e;color:#fff}
+
+/* ===== menu in alto con pulsanti animati ===== */
+header{flex-wrap:wrap}
+nav{position:static;order:3;flex:1 1 100%;width:100%;margin:.8rem 0 .2rem;left:auto;right:auto;bottom:auto;transform:none;contain:none;isolation:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;transition:none}
+nav::before{display:none}
+nav:active,html.kb nav{transform:none;opacity:1;pointer-events:auto}
+.wrap{padding-bottom:2rem}
+.status{bottom:calc(1rem + var(--sab,0px))}
+nav a{--z:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;height:76px;min-height:76px;padding:9px 2px 4px;overflow:hidden;border-radius:18px;
+  border:1px solid color-mix(in srgb,var(--tc) 50%,var(--gbd));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 32%,var(--surface)),color-mix(in srgb,var(--tc) 11%,var(--surface)));
+  color:var(--ink);font:700 .7rem/1.1 var(--font-body);text-decoration:none;
+  box-shadow:inset 0 1px 0 var(--gin),inset 0 -6px 12px color-mix(in srgb,var(--tc) 12%,transparent),0 6px 16px color-mix(in srgb,var(--tc) 24%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(200%);backdrop-filter:blur(16px) saturate(200%);
+  touch-action:manipulation;transition:transform .3s cubic-bezier(.22,.8,.3,1),box-shadow .3s,background .3s,color .3s}
+nav a::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.6) 50%,transparent 68%);transform:translateX(-130%)}
+nav a:hover:not([aria-current]){transform:translateY(-2px) scale(1.02);box-shadow:inset 0 1px 0 var(--gin),0 10px 24px color-mix(in srgb,var(--tc) 40%,transparent),0 0 16px color-mix(in srgb,var(--tc) 30%,transparent)}
+nav a:hover::after{transform:translateX(130%);transition:transform .7s ease}
+nav a:active,nav a[aria-current="page"]:active{transform:scale(calc(var(--z)*.95))}
+nav a.peek{transform:scale(1.07)}
+nav a[aria-current="page"]{--z:1.04;transform:scale(var(--z));color:var(--tci);border-color:rgba(255,255,255,.6);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 88%,#fff),var(--tc));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 16px rgba(0,0,0,.1),0 10px 26px color-mix(in srgb,var(--tc) 52%,transparent),0 0 18px color-mix(in srgb,var(--tc) 45%,transparent);
+  animation:navglow 3.2s ease-in-out infinite}
+nav a[aria-current="page"]::after{animation:navshine 5s ease-in-out 1.2s infinite}
+nav.fresh a[aria-current="page"]{animation:navpop .4s cubic-bezier(.22,.8,.3,1) both,navglow 3.2s ease-in-out infinite}
+nav.fresh a[aria-current="page"]::after{animation:navshine 1s ease-out .1s both}
+nav .ico{width:28px;height:28px}
+nav a:not([aria-current]) .ico svg{width:25px;height:25px;filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--tc) 45%,transparent))}
+nav a[aria-current="page"] .ico{background:#fff;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+nav a[aria-current="page"] .ico svg{width:21px;height:21px}
+nav .lb{height:2.3em;font-size:.68rem}
+@keyframes navglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 16px rgba(0,0,0,.1),0 10px 26px color-mix(in srgb,var(--tc) 50%,transparent),0 0 14px color-mix(in srgb,var(--tc) 35%,transparent)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -8px 16px rgba(0,0,0,.1),0 12px 30px color-mix(in srgb,var(--tc) 62%,transparent),0 0 30px color-mix(in srgb,var(--tc) 70%,transparent)}}
+@keyframes navshine{0%{transform:translateX(-130%)}35%,100%{transform:translateX(130%)}}
+@media (prefers-reduced-motion:reduce){nav a,nav a[aria-current="page"],nav.fresh a[aria-current="page"]{animation:none}nav a::after{display:none}}
+
+/* ===== pulsanti animati in basso ===== */
+nav{position:fixed;order:0;left:0;right:0;margin:0 auto;width:min(560px,calc(100% - 28px));bottom:calc(10px + var(--sab,0px));z-index:20;contain:layout;isolation:isolate;transition:opacity .2s}
+nav::before{display:block;content:"";position:absolute;z-index:-1;left:-14px;right:-14px;top:-22px;bottom:calc(-10px - var(--sab,0px));pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 88%,transparent) 50%,transparent)}
+html.kb nav{transform:translateY(170%);opacity:0;pointer-events:none}
+.wrap{padding-bottom:calc(112px + var(--sab,0px))}
+.status{bottom:calc(104px + var(--sab,0px))}
+nav.fresh a[aria-current="page"] .ico{animation:icopop .6s cubic-bezier(.34,1.4,.5,1) both}
 </style>
 
 <div class="wrap">
@@ -1188,7 +1230,7 @@ function viewArchive(){
 }
 function emptyBox(title,text,withDemo){
   return h('div',{class:'empty'},h('h2',{},title),h('p',{},text),
-    withDemo?h('div',{class:'actions'},h('button',{class:'btn primary',onclick:()=>editVehicle()},'Aggiungi veicolo'),h('button',{class:'btn',onclick:loadDemo},'Carica dati di esempio')):null);
+    withDemo?h('div',{class:'actions'},h('button',{class:'btn primary',onclick:()=>editVehicle()},'Aggiungi veicolo')):null);
 }
 function viewDeadlines(){
   const list=state.deadlines.filter(d=>ui.showDone||!d.done).sort((a,b)=>(a.done-b.done)||a.due.localeCompare(b.due));
@@ -1233,8 +1275,7 @@ function viewData(){
       h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn primary',onclick:resetAllData,disabled:!(state.vehicles.length||state.deadlines.length||state.maint.length||state.docs.length||state.notes.length)},'Azzera tutto'))),
     h('div',{class:'section'},h('h2',{},icon('bell'),'Promemoria e sveglie'),
       h('p',{class:'note'},'Ogni scadenza non completata ti avvisa alle 9:00, tanti giorni prima quanti ne hai indicato. Se l\'hai segnata come sveglia, suona come una sveglia e compare nell\'app Orologio. Gli avvisi tornano attivi anche dopo il riavvio del telefono. Alla prima apertura consenti le notifiche. In più puoi esportare le scadenze come file calendario (.ics).'),
-      ui.downloads?h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn',onclick:exportIcs},'Esporta calendario (.ics)')):h('p',{class:'note'},'Il salvataggio di file non è disponibile in questa vista.')),
-    state.vehicles.length||state.deadlines.length?null:h('div',{class:'section'},h('h2',{},'Prova l\'app'),h('p',{class:'note'},'Carica due veicoli di esempio con scadenze e interventi. Potrai eliminarli quando vuoi.'),h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn',onclick:loadDemo},'Carica dati di esempio')))];
+      ui.downloads?h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn',onclick:exportIcs},'Esporta calendario (.ics)')):h('p',{class:'note'},'Il salvataggio di file non è disponibile in questa vista.')),];
 }
 
 function resetAllData(){
@@ -1300,19 +1341,11 @@ function importFile(e){
   };
   r.readAsText(f);
 }
-async function loadDemo(){
-  const t=today(),a=uid(),b=uid();
-  const vs=[{id:a,name:'Panda (esempio)',plate:'AB123CD',make:'Fiat',model:'Panda',year:2016,fuel:'Benzina',km:78400,notes:'Dato di esempio'},
-    {id:b,name:'Golf (esempio)',plate:'FG456HI',make:'Volkswagen',model:'Golf',year:2020,fuel:'Diesel',km:52100,notes:'Dato di esempio'}];
-  const ds=[{id:uid(),vehicleId:a,type:'Bollo',title:'Bollo',due:addDays(t,12),remind:7,alarm:false,done:false,notes:''},
-    {id:uid(),vehicleId:a,type:'Assicurazione',title:'Assicurazione',due:addDays(t,40),remind:15,alarm:true,done:false,notes:''},
-    {id:uid(),vehicleId:b,type:'Revisione',title:'Revisione',due:addDays(t,-3),remind:30,alarm:false,done:false,notes:''},
-    {id:uid(),vehicleId:b,type:'Tagliando',title:'Tagliando',due:addDays(t,95),remind:14,alarm:false,done:false,notes:''}];
-  const ms=[{id:uid(),vehicleId:a,title:'Tagliando',date:addDays(t,-200),km:72000,cost:210,notes:''},
-    {id:uid(),vehicleId:a,title:'Gomme invernali',date:addDays(t,-45),km:77000,cost:380,notes:''},
-    {id:uid(),vehicleId:b,title:'Cambio pastiglie freni',date:addDays(t,-120),km:48000,cost:165.5,notes:''}];
-  for(const x of vs)await put('vehicles',x);for(const x of ds)await put('deadlines',x);for(const x of ms)await put('maint',x);
-  toast('Dati di esempio caricati.');
+const isDemoVehicle=v=>v&&v.notes==='Dato di esempio'&&/\(esempio\)$/.test(v.name||'');
+async function purgeDemo(){
+  const demo=state.vehicles.filter(isDemoVehicle);
+  if(!demo.length)return;
+  for(const v of demo)await removeVehicle(v.id);
 }
 
 /* ---------- avvio ---------- */
@@ -1321,6 +1354,7 @@ function route(){const h0=location.hash.slice(1);
   if(h0==='aspetto')return 'aspetto';
   return TABS.some(t=>t[0]===h0)?h0:'veicoli';}
 function render(){
+  if(!ui.purging&&state.vehicles.some(isDemoVehicle)){ui.purging=true;purgeDemo().finally(()=>{ui.purging=false;});}
   const r=route();
   const nav=document.getElementById('nav');
   if(!nav.children.length)nav.replaceChildren(...TABS.map(([id,l,ic])=>h('a',{href:'#'+id},icon(ic),h('span',{class:'lb'},l))));
