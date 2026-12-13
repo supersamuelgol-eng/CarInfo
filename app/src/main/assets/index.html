@@ -556,12 +556,6 @@ nav .lb{height:2.3em;font-size:.68rem}
 @keyframes navshine{0%{transform:translateX(-130%)}35%,100%{transform:translateX(130%)}}
 @media (prefers-reduced-motion:reduce){nav a,nav a[aria-current="page"],nav.fresh a[aria-current="page"]{animation:none}nav a::after{display:none}}
 
-/* ===== pulsanti animati in basso ===== */
-nav{position:fixed;order:0;left:0;right:0;margin:0 auto;width:min(560px,calc(100% - 28px));bottom:calc(10px + var(--sab,0px));z-index:20;contain:layout;isolation:isolate;transition:opacity .2s}
-nav::before{display:block;content:"";position:absolute;z-index:-1;left:-14px;right:-14px;top:-22px;bottom:calc(-10px - var(--sab,0px));pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 88%,transparent) 50%,transparent)}
-html.kb nav{transform:translateY(170%);opacity:0;pointer-events:none}
-.wrap{padding-bottom:calc(112px + var(--sab,0px))}
-.status{bottom:calc(104px + var(--sab,0px))}
 nav.fresh a[aria-current="page"] .ico{animation:icopop .6s cubic-bezier(.34,1.4,.5,1) both}
 </style>
 
