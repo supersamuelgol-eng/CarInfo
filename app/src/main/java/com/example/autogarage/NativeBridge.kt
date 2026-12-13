@@ -10,11 +10,24 @@ import android.webkit.JavascriptInterface
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
 import kotlin.concurrent.thread
 
 /** Funzioni Android messe a disposizione della pagina (window.AutoGarageNative). */
 class NativeBridge(private val activity: MainActivity) {
+
+    /** Colore delle icone nelle barre di sistema, in base al tema scelto nell'app. */
+    @JavascriptInterface
+    fun setBars(dark: Boolean) {
+        activity.runOnUiThread {
+            val w = activity.window
+            WindowInsetsControllerCompat(w, w.decorView).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
 
     @JavascriptInterface
     fun syncReminders(json: String) {

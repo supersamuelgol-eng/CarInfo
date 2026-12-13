@@ -67,7 +67,9 @@ class MainActivity : ComponentActivity() {
             insetJs = "(function(s){s.setProperty('--sat','${css(bars.top)}px');" +
                 "s.setProperty('--sab','${if (keyboard) 0 else css(bars.bottom)}px');" +
                 "s.setProperty('--sal','${css(bars.left)}px');" +
-                "s.setProperty('--sar','${css(bars.right)}px');})(document.documentElement.style)"
+                "s.setProperty('--sar','${css(bars.right)}px');" +
+                "s.setProperty('--kb','${if (keyboard) css(ime) else 0}px');" +
+                "document.documentElement.classList.toggle('kb',$keyboard);})(document.documentElement.style)"
             pushInsets()
             insets
         }
