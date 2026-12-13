@@ -488,6 +488,39 @@ html[data-style="material"][data-tint="1"][data-theme="light"]{--bg:color-mix(in
 html[data-style="material"][data-tint="1"][data-theme="dark"]{--bg:color-mix(in srgb,var(--ua) 8%,#1a1b1e);--surface:color-mix(in srgb,var(--ua) 10%,rgba(64,67,73,.5));--dlg:color-mix(in srgb,var(--ua) 7%,rgba(40,42,46,.92));--navbg:color-mix(in srgb,var(--ua) 10%,rgba(54,57,62,.52));--line:color-mix(in srgb,var(--ua) 20%,rgba(255,255,255,.12));--b1:color-mix(in srgb,var(--ua) 34%,rgba(120,126,136,.3));--b2:color-mix(in srgb,var(--ua) 18%,rgba(160,166,176,.2));--b3:color-mix(in srgb,var(--ua) 28%,rgba(90,96,106,.3));--accent:color-mix(in srgb,var(--ua) 55%,#fff);--accent-soft:color-mix(in srgb,var(--ua) 24%,transparent)}
 .ap-grid3.st .ap-tile{font-size:.78rem;padding:.7rem .3rem}
 .ap-grid3.st .ap-tile small{font-size:.64rem}
+
+/* ===== barra in basso: stabile e fluida ===== */
+nav{left:0;right:0;margin-inline:auto;transform:none;contain:layout;isolation:isolate;transition:opacity .2s}
+nav:active{transform:none}
+html.kb nav{transform:translateY(170%);opacity:0;pointer-events:none}
+nav a{-webkit-backdrop-filter:none;backdrop-filter:none;will-change:transform;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.22,.8,.3,1),background .25s ease,color .25s ease,box-shadow .25s ease}
+nav a[aria-current="page"]{--z:1.07}
+nav a:hover:not([aria-current]){transform:scale(1.03)}
+nav a:active,nav a[aria-current="page"]:active{transform:scale(calc(var(--z)*.95))}
+nav a.peek{transform:scale(1.09)}
+nav.fresh a[aria-current="page"]{animation:navpop .4s cubic-bezier(.22,.8,.3,1) both}
+nav a.jelly{animation:navpop .3s cubic-bezier(.22,.8,.3,1) both}
+@keyframes navpop{0%{transform:scale(calc(var(--z)*.95))}60%{transform:scale(calc(var(--z)*1.035))}100%{transform:scale(var(--z))}}
+@keyframes icopop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
+nav a .ico{pointer-events:none}
+/* ===== passaggio tra sezioni: più morbido ===== */
+@keyframes slideR{from{opacity:0;transform:translate3d(18px,0,0)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translate3d(-18px,0,0)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.enter>*{animation-duration:.36s;animation-timing-function:cubic-bezier(.22,.8,.3,1);backface-visibility:hidden}
+.enter>.hero{animation-duration:.4s}
+.enter>*:nth-child(2){animation-delay:.025s}.enter>*:nth-child(3){animation-delay:.05s}.enter>*:nth-child(4){animation-delay:.075s}.enter>*:nth-child(5){animation-delay:.1s}.enter>*:nth-child(6){animation-delay:.125s}
+/* barra con altezza fissa: non cambia mai tra una sezione e l'altra */
+nav{align-items:stretch}
+nav a{height:68px;min-height:68px;justify-content:flex-start;padding:8px 2px 4px;overflow:visible}
+nav .ico{width:26px;height:26px;flex:none;display:grid;place-items:center;padding:0}
+nav a[aria-current="page"] .ico{padding:0;border-radius:8px}
+nav .ico svg,nav a[aria-current="page"] .ico svg{width:20px;height:20px}
+nav a:not([aria-current]) .ico svg{width:24px;height:24px}
+nav .lb{display:flex;align-items:center;justify-content:center;height:2.3em;line-height:1.1;text-align:center;max-width:100%}
+.section.danger{--dg:#b3261e}
+.section.danger .btn.primary:disabled,dialog.danger .btn.primary:disabled{opacity:.45;cursor:default}
+dialog.danger .btn.primary{background:#b3261e;border-color:#b3261e;color:#fff}
 </style>
 
 <div class="wrap">
@@ -662,7 +695,7 @@ async function replaceAll(data){
 }
 
 /* ---------- form generico in finestra di dialogo ---------- */
-function openForm({title,fields,values,onSave,onDelete,theme}){
+function openForm({title,fields,values,onSave,onDelete,theme,intro,saveLabel}){
   const dlg=h('dialog',{class:theme||''});
   const form=h('form');
   const inputs={};
@@ -685,8 +718,8 @@ function openForm({title,fields,values,onSave,onDelete,theme}){
   const del=onDelete&&h('button',{type:'button',class:'btn danger spacer',onclick:e=>{
     if(!armed){armed=true;e.target.textContent='Conferma eliminazione';return;}
     dlg.close();onDelete();}},'Elimina');
-  form.append(h('h2',{},title),...body,
-    h('div',{class:'foot'},del,h('button',{type:'button',class:'btn',onclick:()=>dlg.close()},'Annulla'),h('button',{type:'submit',class:'btn primary'},'Salva')));
+  form.append(h('h2',{},title),intro?h('p',{class:'note'},intro):null,...body,
+    h('div',{class:'foot'},del,h('button',{type:'button',class:'btn',onclick:()=>dlg.close()},'Annulla'),h('button',{type:'submit',class:'btn primary'},saveLabel||'Salva')));
   form.addEventListener('submit',e=>{
     e.preventDefault();
     const out={};
@@ -1195,12 +1228,29 @@ function viewData(){
       h('div',{class:'actions',style:'justify-content:flex-start'},
         ui.downloads?h('button',{class:'btn primary',onclick:exportJson},'Esporta backup'):null,
         h('button',{class:'btn',onclick:()=>file.click()},'Importa backup'),file)),
+    h('div',{class:'section danger'},h('h2',{},'Azzera dati e statistiche'),
+      h('p',{class:'note'},'Cancella tutti i dati dell’app e riparte da zero. Esporta un backup prima, se ti serve.'),
+      h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn primary',onclick:resetAllData,disabled:!(state.vehicles.length||state.deadlines.length||state.maint.length||state.docs.length||state.notes.length)},'Azzera tutto'))),
     h('div',{class:'section'},h('h2',{},icon('bell'),'Promemoria e sveglie'),
       h('p',{class:'note'},'Ogni scadenza non completata ti avvisa alle 9:00, tanti giorni prima quanti ne hai indicato. Se l\'hai segnata come sveglia, suona come una sveglia e compare nell\'app Orologio. Gli avvisi tornano attivi anche dopo il riavvio del telefono. Alla prima apertura consenti le notifiche. In più puoi esportare le scadenze come file calendario (.ics).'),
       ui.downloads?h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn',onclick:exportIcs},'Esporta calendario (.ics)')):h('p',{class:'note'},'Il salvataggio di file non è disponibile in questa vista.')),
     state.vehicles.length||state.deadlines.length?null:h('div',{class:'section'},h('h2',{},'Prova l\'app'),h('p',{class:'note'},'Carica due veicoli di esempio con scadenze e interventi. Potrai eliminarli quando vuoi.'),h('div',{class:'actions',style:'justify-content:flex-start'},h('button',{class:'btn',onclick:loadDemo},'Carica dati di esempio')))];
 }
 
+function resetAllData(){
+  const inputs=openForm({title:'Azzera dati e statistiche',theme:'danger',values:{ok:false},saveLabel:'Azzera tutto',
+    intro:'Verranno eliminati veicoli, scadenze, interventi, documenti dell’Archivio e note. Anche le statistiche ripartono da zero. L’operazione non si può annullare: esporta prima un backup se vuoi poter recuperare i dati.',
+    fields:[{k:'ok',type:'check',label:'Ho capito, voglio cancellare tutti i dati'}],
+    onSave:async o=>{
+      if(!o.ok){toast('Spunta la conferma per azzerare i dati.');return;}
+      ui.statVehicle='';ui.statYear='';ui.upVehicle='';ui.maintVehicle='';
+      await replaceAll({vehicles:[],deadlines:[],maint:[],docs:[],notes:[]});
+      toast('Dati e statistiche azzerati.');
+    }});
+  const dlg=inputs.ok.closest('dialog'),go=dlg.querySelector('button[type=submit]');
+  go.disabled=true;
+  inputs.ok.addEventListener('change',()=>{go.disabled=!inputs.ok.checked;});
+}
 /* ---------- esportazione / importazione ---------- */
 async function save(filename,data){
   try{await ui.downloads.save({filename,data});toast('File pronto: '+filename);}
@@ -1272,7 +1322,10 @@ function route(){const h0=location.hash.slice(1);
   return TABS.some(t=>t[0]===h0)?h0:'veicoli';}
 function render(){
   const r=route();
-  const nav=document.getElementById('nav');nav.replaceChildren(...TABS.map(([id,l,ic])=>h('a',{href:'#'+id,'aria-current':id===(r==='auto'?'veicoli':r)?'page':null},icon(ic),l)));
+  const nav=document.getElementById('nav');
+  if(!nav.children.length)nav.replaceChildren(...TABS.map(([id,l,ic])=>h('a',{href:'#'+id},icon(ic),h('span',{class:'lb'},l))));
+  const curTab=r==='auto'?'veicoli':r;
+  for(const a of nav.children){if(a.getAttribute('href')==='#'+curTab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
   const app=document.getElementById('app');
   const loading=ui.mode==='loading'||(ui.mode==='account'&&!COLS.every(c=>ui.loaded[c]));
   if(loading){app.replaceChildren(h('div',{class:'empty'},h('p',{},'Caricamento dei dati…')));return;}
@@ -1283,7 +1336,7 @@ function render(){
   const dir=(r==='auto'||r==='aspetto'||ui.lastIdx==null||idx===ui.lastIdx)?'':(idx>ui.lastIdx?' slide-r':' slide-l');
   if(idx>=0)ui.lastIdx=idx;
   app.className=fresh?'enter'+dir:'';
-  document.getElementById('nav').className=fresh?'fresh':'';
+  if(fresh){nav.classList.remove('fresh');void nav.offsetWidth;nav.classList.add('fresh');clearTimeout(ui.navT);ui.navT=setTimeout(()=>nav.classList.remove('fresh'),650);}
   app.replaceChildren(...v.filter(Boolean));
 }
 /* ---------- schermata di apertura ---------- */
